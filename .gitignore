@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.nx/
+.angular/
+tmp/
+runtime-data/*
+!runtime-data/.gitkeep
+.env
+.env.local
+*.log
+apps/ai-service/.venv/
+__pycache__/
+.pytest_cache/

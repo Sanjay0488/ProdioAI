@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: prodio-postgres
+    environment:
+      POSTGRES_USER: prodio
+      POSTGRES_PASSWORD: prodio
+      POSTGRES_DB: prodio_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prodio -d prodio_ai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: prodio-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: prodio-mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./docker/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt_data:/mosquitto/data
+      - mqtt_logs:/mosquitto/log
+
+  influxdb:
+    image: influxdb:2.7-alpine
+    container_name: prodio-influxdb
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: prodio
+      DOCKER_INFLUXDB_INIT_PASSWORD: prodio-password
+      DOCKER_INFLUXDB_INIT_ORG: prodio
+      DOCKER_INFLUXDB_INIT_BUCKET: factory_telemetry
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: local-dev-token
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+
+volumes:
+  postgres_data:
+  redis_data:
+  mqtt_data:
+  mqtt_logs:
+  influxdb_data:

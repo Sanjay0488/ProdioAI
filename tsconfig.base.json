@@ -1,0 +1,25 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "baseUrl": ".",
+    "rootDir": ".",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "paths": {
+      "@prodio-ai/auth": ["packages/auth/src/index.ts"],
+      "@prodio-ai/config": ["packages/config/src/index.ts"],
+      "@prodio-ai/domain": ["packages/domain/src/index.ts"],
+      "@prodio-ai/iot-protocols": ["packages/iot-protocols/src/index.ts"],
+      "@prodio-ai/shared": ["packages/shared/src/index.ts"],
+      "@prodio-ai/types": ["packages/types/src/index.ts"]
+    }
+  }
+}

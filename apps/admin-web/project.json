@@ -1,0 +1,29 @@
+{
+  "name": "admin-web",
+  "projectType": "application",
+  "sourceRoot": "apps/admin-web/src",
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:application",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/admin-web",
+        "index": "apps/admin-web/src/index.html",
+        "browser": "apps/admin-web/src/main.ts",
+        "polyfills": [],
+        "tsConfig": "apps/admin-web/tsconfig.app.json",
+        "assets": ["apps/admin-web/src/assets"],
+        "styles": ["apps/admin-web/src/styles.css"]
+      }
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "buildTarget": "admin-web:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

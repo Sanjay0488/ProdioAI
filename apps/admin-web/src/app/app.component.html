@@ -1,0 +1,133 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">P</span>
+      <div>
+        <strong>Prodio AI</strong>
+        <small>Manufacturing SaaS</small>
+      </div>
+    </div>
+
+    <nav>
+      <button class="active">Dashboard</button>
+      <button>Machines</button>
+      <button>Inventory</button>
+      <button>Maintenance</button>
+      <button>Quality</button>
+      <button>Reports</button>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p>Factory command center</p>
+        <h1>Smart Production Dashboard</h1>
+      </div>
+      <button class="primary-action">Live Plant</button>
+    </header>
+
+    <section class="kpis" aria-label="Factory KPIs">
+      <article>
+        <span>Live Production</span>
+        <strong>{{ liveProduction | number }}</strong>
+        <small>Units today</small>
+      </article>
+      <article>
+        <span>OEE</span>
+        <strong>{{ averageOee }}%</strong>
+        <small>Availability, performance, quality</small>
+      </article>
+      <article>
+        <span>Machines Online</span>
+        <strong>{{ activeMachines }}/{{ machines.length }}</strong>
+        <small>IoT status heartbeat</small>
+      </article>
+      <article class="danger">
+        <span>Critical Alerts</span>
+        <strong>{{ alerts.length }}</strong>
+        <small>Needs attention</small>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel machine-panel">
+        <div class="panel-title">
+          <h2>Machine Health</h2>
+          <span>Socket.IO realtime ready</span>
+        </div>
+
+        <div class="machine-list">
+          <div class="machine-row" *ngFor="let machine of machines">
+            <div>
+              <strong>{{ machine.name }}</strong>
+              <small>{{ machine.line }} · {{ machine.productionCount | number }} units</small>
+            </div>
+            <span class="status" [class.off]="machine.status === 'OFF'" [class.warn]="machine.status === 'WARNING'">
+              {{ machine.status }}
+            </span>
+            <div class="bar" aria-hidden="true">
+              <i [style.width.%]="machine.healthScore"></i>
+            </div>
+            <strong>{{ machine.oee }}% OEE</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-title">
+          <h2>Smart Alerts</h2>
+          <span>Mobile notification ready</span>
+        </div>
+        <div class="alerts">
+          <div class="alert" *ngFor="let alert of alerts" [class.critical]="alert.severity === 'critical'">
+            <strong>{{ alert.title }}</strong>
+            <small>{{ alert.source }}</small>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="module-grid" aria-label="Prodio AI modules">
+      <article *ngFor="let module of modules">
+        <span></span>
+        <strong>{{ module }}</strong>
+      </article>
+    </section>
+
+    <section class="feature-board">
+      <article>
+        <h2>Smart Production Monitoring</h2>
+        <p>Live counts, machine ON/OFF status, downtime detection and OEE dashboard.</p>
+      </article>
+      <article>
+        <h2>Automatic Inventory Tracking</h2>
+        <p>RFID/barcode stock updates, low raw material alerts and finished goods count.</p>
+      </article>
+      <article>
+        <h2>Predictive Maintenance</h2>
+        <p>Vibration, temperature and current signals converted into failure warnings.</p>
+      </article>
+      <article>
+        <h2>Smart Conveyor System</h2>
+        <p>Product detection, automatic sorting, wrong product rejection and tracking.</p>
+      </article>
+      <article>
+        <h2>Energy Monitoring</h2>
+        <p>Machine-wise power consumption, high energy alerts and daily/monthly reports.</p>
+      </article>
+      <article>
+        <h2>Production Quality Monitoring</h2>
+        <p>Camera + AI defect detection with size, color and label checking.</p>
+      </article>
+      <article>
+        <h2>Automatic Material Refill</h2>
+        <p>Bin level sensors, refill alerts and AGV/robot integration support.</p>
+      </article>
+      <article>
+        <h2>Smart Dashboard</h2>
+        <p>Machine health, downtime analysis, efficiency reports and mobile notifications.</p>
+      </article>
+    </section>
+  </main>
+</div>

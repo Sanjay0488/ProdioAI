@@ -1,0 +1,19 @@
+{
+  "name": "edge-agent",
+  "projectType": "application",
+  "sourceRoot": "apps/edge-agent/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/edge-agent",
+        "main": "apps/edge-agent/src/main.ts",
+        "tsConfig": "apps/edge-agent/tsconfig.app.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

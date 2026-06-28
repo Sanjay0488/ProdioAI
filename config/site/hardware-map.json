@@ -1,0 +1,84 @@
+{
+  "tenantId": "tenant-client",
+  "companyId": "company-client",
+  "plantId": "plant-01",
+  "warehouseId": "warehouse-main",
+  "mqtt": {
+    "brokerUrl": "mqtt://localhost:1883",
+    "username": "prodio_device",
+    "passwordEnv": "MQTT_DEVICE_PASSWORD",
+    "topicPrefix": "factory"
+  },
+  "machines": [
+    {
+      "machineId": "press-02",
+      "displayName": "Press Machine 02",
+      "line": "Line A",
+      "plc": {
+        "enabled": true,
+        "protocol": "modbus-tcp",
+        "host": "192.168.1.50",
+        "port": 502,
+        "unitId": 1
+      },
+      "mqttTopic": "factory/plant-01/press-02/telemetry",
+      "registerMap": {
+        "productionCount": { "address": 40001, "type": "uint32", "scale": 1 },
+        "temperatureCelsius": { "address": 40003, "type": "float32", "scale": 1 },
+        "vibrationMmSec": { "address": 40005, "type": "float32", "scale": 1 },
+        "currentAmp": { "address": 40007, "type": "float32", "scale": 1 },
+        "powerKw": { "address": 40009, "type": "float32", "scale": 1 }
+      }
+    }
+  ],
+  "scanners": [
+    {
+      "deviceId": "scanner-gate-01",
+      "type": "barcode-qr",
+      "station": "Gate Entry",
+      "mode": "keyboard-wedge",
+      "apiEndpoint": "/api/platform/transactions",
+      "defaultTransactionType": "gate_entry"
+    },
+    {
+      "deviceId": "rfid-dock-01",
+      "type": "rfid",
+      "station": "Truck Loading",
+      "readerIp": "192.168.1.80",
+      "mqttTopic": "factory/plant-01/dock-01/rfid"
+    }
+  ],
+  "environmentSensors": [
+    {
+      "sensorId": "cold-room-01",
+      "type": "temperature_humidity",
+      "locationId": "cold-zone-01",
+      "mqttTopic": "factory/plant-01/cold-room-01/environment"
+    }
+  ],
+  "cameras": [
+    {
+      "cameraId": "quality-cam-01",
+      "machineId": "quality-line-01",
+      "rtspUrl": "rtsp://user:password@192.168.1.90:554/stream1",
+      "aiEndpoint": "http://localhost:8000/quality/inspect"
+    }
+  ],
+  "weighScales": [
+    {
+      "deviceId": "scale-grn-01",
+      "station": "GRN",
+      "protocol": "serial",
+      "port": "COM3",
+      "baudRate": 9600
+    }
+  ],
+  "gpsDevices": [
+    {
+      "deviceId": "gps-truck-01",
+      "vehicleNo": "GJ-01-AB-1234",
+      "provider": "generic-webhook",
+      "webhookPath": "/api/platform/transactions"
+    }
+  ]
+}

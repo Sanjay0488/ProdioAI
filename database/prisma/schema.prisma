@@ -1,0 +1,424 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MachineStatus {
+  ON
+  OFF
+  MAINTENANCE
+  FAULT
+}
+
+enum SensorType {
+  PRODUCTION_COUNTER
+  TEMPERATURE
+  VIBRATION
+  CURRENT
+  ENERGY
+  RFID
+  BARCODE
+  CAMERA
+  CONVEYOR
+  BIN_LEVEL
+}
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum InventoryItemType {
+  RAW_MATERIAL
+  WIP
+  FINISHED_GOODS
+  CONSUMABLE
+}
+
+enum InventoryMovementType {
+  INBOUND
+  OUTBOUND
+  ADJUSTMENT
+  PRODUCTION_OUTPUT
+  MATERIAL_CONSUMPTION
+}
+
+enum MaintenanceEventType {
+  PREVENTIVE
+  PREDICTIVE
+  BREAKDOWN
+}
+
+enum QualityResult {
+  PASS
+  REJECT
+  REVIEW
+}
+
+model User {
+  id           String    @id @default(uuid())
+  companyId    String    @map("company_id")
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  company      Company   @relation(fields: [companyId], references: [id])
+  roles        UserRole[]
+
+  @@map("users")
+}
+
+model Role {
+  id          String     @id @default(uuid())
+  code        String     @unique
+  name        String
+  description String?
+  users       UserRole[]
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId String @map("user_id")
+  roleId String @map("role_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model Company {
+  id          String      @id @default(uuid())
+  name        String
+  slug        String      @unique
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  users       User[]
+  factories   Factory[]
+  warehouses  Warehouse[]
+  alerts      Alert[]
+
+  @@map("companies")
+}
+
+model Factory {
+  id          String      @id @default(uuid())
+  companyId   String      @map("company_id")
+  name        String
+  code        String
+  timezone    String      @default("Asia/Kolkata")
+  address     String?
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  company     Company     @relation(fields: [companyId], references: [id])
+  warehouses  Warehouse[]
+  machines    Machine[]
+  alerts      Alert[]
+
+  @@unique([companyId, code])
+  @@map("factories")
+}
+
+model Warehouse {
+  id                 String          @id @default(uuid())
+  companyId          String          @map("company_id")
+  factoryId          String?         @map("factory_id")
+  name               String
+  code               String
+  company            Company         @relation(fields: [companyId], references: [id])
+  factory            Factory?        @relation(fields: [factoryId], references: [id])
+  inventoryItems     InventoryItem[]
+  inventoryMovements InventoryMovement[]
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  @@unique([companyId, code])
+  @@map("warehouses")
+}
+
+model Machine {
+  id                String              @id @default(uuid())
+  factoryId         String              @map("factory_id")
+  code              String
+  name              String
+  lineName          String              @map("line_name")
+  status            MachineStatus       @default(OFF)
+  commissionedAt    DateTime?           @map("commissioned_at")
+  factory           Factory             @relation(fields: [factoryId], references: [id])
+  sensors           Sensor[]
+  productionEvents  ProductionEvent[]
+  maintenanceEvents MaintenanceEvent[]
+  energyReadings    EnergyReading[]
+  qualityInspections QualityInspection[]
+  alerts            Alert[]
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  @@unique([factoryId, code])
+  @@map("machines")
+}
+
+model Sensor {
+  id          String     @id @default(uuid())
+  machineId   String     @map("machine_id")
+  code        String
+  type        SensorType
+  protocol    String
+  topic       String?
+  unit        String?
+  isActive    Boolean    @default(true) @map("is_active")
+  machine     Machine    @relation(fields: [machineId], references: [id])
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@unique([machineId, code])
+  @@map("sensors")
+}
+
+model ProductionEvent {
+  id               String   @id @default(uuid())
+  machineId        String   @map("machine_id")
+  productCode      String   @map("product_code")
+  count            Int
+  goodCount        Int      @default(0) @map("good_count")
+  rejectCount      Int      @default(0) @map("reject_count")
+  downtimeSeconds  Int      @default(0) @map("downtime_seconds")
+  eventTime        DateTime @map("event_time")
+  machine          Machine  @relation(fields: [machineId], references: [id])
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([machineId, eventTime])
+  @@map("production_events")
+}
+
+model InventoryItem {
+  id              String              @id @default(uuid())
+  warehouseId     String              @map("warehouse_id")
+  sku             String
+  name            String
+  type            InventoryItemType
+  quantityOnHand  Decimal             @default(0) @map("quantity_on_hand") @db.Decimal(18, 3)
+  reorderLevel    Decimal             @default(0) @map("reorder_level") @db.Decimal(18, 3)
+  unit            String
+  rfidTag         String?             @map("rfid_tag")
+  barcode         String?
+  warehouse       Warehouse           @relation(fields: [warehouseId], references: [id])
+  movements       InventoryMovement[]
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
+
+  @@unique([warehouseId, sku])
+  @@map("inventory_items")
+}
+
+model InventoryMovement {
+  id              String                @id @default(uuid())
+  warehouseId     String                @map("warehouse_id")
+  itemId          String                @map("item_id")
+  type            InventoryMovementType
+  quantity        Decimal               @db.Decimal(18, 3)
+  reference       String?
+  scannedCode     String?               @map("scanned_code")
+  occurredAt      DateTime              @map("occurred_at")
+  warehouse       Warehouse             @relation(fields: [warehouseId], references: [id])
+  item            InventoryItem         @relation(fields: [itemId], references: [id])
+  createdAt       DateTime              @default(now()) @map("created_at")
+
+  @@index([warehouseId, occurredAt])
+  @@map("inventory_movements")
+}
+
+model MaintenanceEvent {
+  id              String               @id @default(uuid())
+  machineId       String               @map("machine_id")
+  type            MaintenanceEventType
+  title           String
+  description     String?
+  riskScore       Decimal?             @map("risk_score") @db.Decimal(5, 4)
+  scheduledAt     DateTime?            @map("scheduled_at")
+  completedAt     DateTime?            @map("completed_at")
+  machine         Machine              @relation(fields: [machineId], references: [id])
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
+  @@index([machineId, scheduledAt])
+  @@map("maintenance_events")
+}
+
+model EnergyReading {
+  id          String   @id @default(uuid())
+  machineId   String   @map("machine_id")
+  powerKw     Decimal  @map("power_kw") @db.Decimal(12, 3)
+  energyKwh   Decimal  @map("energy_kwh") @db.Decimal(12, 3)
+  voltage     Decimal? @db.Decimal(10, 3)
+  currentAmp  Decimal? @map("current_amp") @db.Decimal(10, 3)
+  recordedAt  DateTime @map("recorded_at")
+  machine     Machine  @relation(fields: [machineId], references: [id])
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([machineId, recordedAt])
+  @@map("energy_readings")
+}
+
+model QualityInspection {
+  id              String        @id @default(uuid())
+  machineId       String        @map("machine_id")
+  productCode     String        @map("product_code")
+  cameraId        String?       @map("camera_id")
+  result          QualityResult
+  defectType      String?       @map("defect_type")
+  confidence      Decimal       @db.Decimal(5, 4)
+  imageUrl        String?       @map("image_url")
+  inspectedAt     DateTime      @map("inspected_at")
+  machine         Machine       @relation(fields: [machineId], references: [id])
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  @@index([machineId, inspectedAt])
+  @@map("quality_inspections")
+}
+
+model Alert {
+  id              String        @id @default(uuid())
+  companyId       String        @map("company_id")
+  factoryId       String?       @map("factory_id")
+  machineId       String?       @map("machine_id")
+  severity        AlertSeverity
+  source          String
+  title           String
+  message         String
+  acknowledgedAt  DateTime?     @map("acknowledged_at")
+  resolvedAt      DateTime?     @map("resolved_at")
+  company         Company       @relation(fields: [companyId], references: [id])
+  factory         Factory?      @relation(fields: [factoryId], references: [id])
+  machine         Machine?      @relation(fields: [machineId], references: [id])
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  @@index([companyId, createdAt])
+  @@index([factoryId, createdAt])
+  @@map("alerts")
+}
+
+model PlatformProduct {
+  id             String   @id @default(uuid())
+  tenantId       String   @map("tenant_id")
+  companyId      String   @map("company_id")
+  sku            String
+  name           String
+  category       String
+  uom            String
+  tracking       Json
+  isRawMaterial  Boolean  @default(false) @map("is_raw_material")
+  isFinishedGood Boolean  @default(false) @map("is_finished_good")
+  status         String   @default("active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, companyId, sku])
+  @@map("platform_products")
+}
+
+model PlatformLocation {
+  id               String   @id @default(uuid())
+  tenantId         String   @map("tenant_id")
+  companyId        String   @map("company_id")
+  plantId          String   @map("plant_id")
+  warehouseId      String   @map("warehouse_id")
+  parentLocationId String?  @map("parent_location_id")
+  code             String
+  name             String
+  type             String
+  capacity         Decimal  @db.Decimal(18, 3)
+  status           String   @default("active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, companyId, code])
+  @@map("platform_locations")
+}
+
+model PlatformWorkflow {
+  id               String   @id @default(uuid())
+  tenantId         String   @map("tenant_id")
+  companyId        String   @map("company_id")
+  name             String
+  industryTemplate String   @map("industry_template")
+  steps            Json
+  status           String   @default("active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, companyId])
+  @@map("platform_workflows")
+}
+
+model PlatformRule {
+  id        String   @id @default(uuid())
+  tenantId  String   @map("tenant_id")
+  companyId String   @map("company_id")
+  name      String
+  appliesTo String   @map("applies_to")
+  condition String
+  action    String
+  severity  String
+  status    String   @default("active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, companyId, appliesTo])
+  @@map("platform_rules")
+}
+
+model PlatformTransaction {
+  id              String   @id @default(uuid())
+  tenantId        String   @map("tenant_id")
+  companyId       String   @map("company_id")
+  plantId         String   @map("plant_id")
+  warehouseId     String   @map("warehouse_id")
+  productId       String   @map("product_id")
+  skuId           String   @map("sku_id")
+  batchLotId      String   @map("batch_lot_id")
+  serialNumber    String?  @map("serial_number")
+  locationId      String   @map("location_id")
+  machineId       String?  @map("machine_id")
+  sensorId        String?  @map("sensor_id")
+  conveyorId      String?  @map("conveyor_id")
+  workOrderId     String?  @map("work_order_id")
+  operatorId      String?  @map("operator_id")
+  deviceId        String?  @map("device_id")
+  transactionType String   @map("transaction_type")
+  quantity        Decimal  @db.Decimal(18, 3)
+  status          String
+  timestamp       DateTime
+  auditLogId      String   @map("audit_log_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, companyId, timestamp])
+  @@index([plantId, warehouseId, locationId])
+  @@map("platform_transactions")
+}
+
+model PlatformAuditLog {
+  id        String   @id @default(uuid())
+  tenantId  String   @map("tenant_id")
+  companyId String   @map("company_id")
+  actorId   String?  @map("actor_id")
+  entity    String
+  entityId  String   @map("entity_id")
+  action    String
+  metadata  Json
+  timestamp DateTime
+
+  @@index([tenantId, companyId, timestamp])
+  @@map("platform_audit_logs")
+}

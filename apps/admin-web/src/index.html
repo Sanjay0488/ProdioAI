@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Prodio AI</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <div class="factory-app">
+      <aside class="factory-sidebar">
+        <div class="brand-block">
+          <div class="brand-logo">P</div>
+          <div>
+            <strong>Prodio AI</strong>
+            <span>Autonomous factory OS</span>
+          </div>
+        </div>
+        <nav class="module-nav" aria-label="Prodio AI modules">
+          <button class="active" data-view="dashboard"><span>▦</span>Dashboard</button>
+          <button data-view="production"><span>●</span>Production</button>
+          <button data-view="machines"><span>⚙</span>Machines</button>
+          <button data-view="inventory"><span>▣</span>Inventory</button>
+          <button data-view="maintenance"><span>◇</span>Maintenance</button>
+          <button data-view="conveyor"><span>⇄</span>Conveyor</button>
+          <button data-view="energy"><span>ϟ</span>Energy</button>
+          <button data-view="quality"><span>◉</span>Quality</button>
+          <button data-view="refill"><span>↥</span>Material Refill</button>
+          <button data-view="reports"><span>▤</span>Reports</button>
+          <button data-view="admin"><span>⚑</span>Admin</button>
+          <button data-view="platform"><span>✦</span>Platform Config</button>
+        </nav>
+      </aside>
+
+      <main class="factory-main">
+        <header class="factory-header">
+          <div>
+            <p>Global command center</p>
+            <h1 id="viewTitle">Autonomous Manufacturing Intelligence</h1>
+          </div>
+          <div class="command-center">
+            <span>Ask Prodio</span>
+            <input value="Search machines, stock, alerts" aria-label="Search machines, stock, alerts" />
+          </div>
+          <div class="header-actions">
+            <button id="simulateScan">RFID Scan</button>
+            <button id="simulateAlert">Test Alert</button>
+          </div>
+        </header>
+
+        <section class="hero-console">
+          <div>
+            <span class="hero-chip">AI live operations</span>
+            <h2>One control layer for production, quality, energy and maintenance.</h2>
+            <p>Realtime IoT telemetry, predictive insights and factory workflows in a single premium operations cockpit.</p>
+          </div>
+          <div class="hero-metrics">
+            <article><strong>99.1%</strong><span>Tracking accuracy</span></article>
+            <article><strong>24/7</strong><span>Edge monitoring</span></article>
+            <article><strong>AI</strong><span>Decision layer</span></article>
+          </div>
+        </section>
+
+        <section class="ops-ribbon">
+          <article>
+            <span>Plant</span>
+            <strong>Ahmedabad Unit 01</strong>
+          </article>
+          <article>
+            <span>Shift</span>
+            <strong>A · 06:00-14:00</strong>
+          </article>
+          <article>
+            <span>Data Freshness</span>
+            <strong id="dataFreshness">Live · now</strong>
+          </article>
+          <article>
+            <span>Network</span>
+            <strong>MQTT ready</strong>
+          </article>
+        </section>
+
+        <section class="kpi-strip">
+          <article><span>Live Production</span><strong id="kpiProduction">18,966</strong><small>Units today</small></article>
+          <article><span>OEE</span><strong id="kpiOee">82%</strong><small>Plant average</small></article>
+          <article><span>Machines Online</span><strong id="kpiMachines">5/6</strong><small>IoT heartbeat</small></article>
+          <article><span>Critical Alerts</span><strong id="kpiAlerts">4</strong><small>Open actions</small></article>
+        </section>
+
+        <section class="view active" id="dashboard">
+          <section class="ai-insights">
+            <article>
+              <span>AI priority</span>
+              <strong>Press-02 has a 72% maintenance risk in the next 36 hours.</strong>
+            </article>
+            <article>
+              <span>Recommended action</span>
+              <strong>Refill Steel Coil A before next shift to avoid line stoppage.</strong>
+            </article>
+            <article>
+              <span>Efficiency note</span>
+              <strong>Energy spike detected on CNC-01 during idle window.</strong>
+            </article>
+          </section>
+          <div class="wide-grid">
+            <article class="panel command-panel">
+              <h2>Live Factory Flow</h2>
+              <div class="conveyor-live">
+                <span class="belt"></span>
+                <i class="box box-one"></i>
+                <i class="box box-two reject"></i>
+                <i class="box box-three"></i>
+                <b class="scanner"></b>
+              </div>
+              <div class="mini-grid">
+                <div><strong id="sortedCount">1,284</strong><span>Sorted</span></div>
+                <div><strong id="rejectCount">18</strong><span>Rejected</span></div>
+                <div><strong>99.1%</strong><span>Tracked</span></div>
+              </div>
+            </article>
+            <article class="panel">
+              <h2>Smart Alerts</h2>
+              <div class="alert-list" id="alertList"></div>
+            </article>
+          </div>
+          <div class="module-cards">
+            <article data-open="production">
+              <span class="module-tag">Realtime</span>
+              <b class="module-icon">●</b>
+              <h2>Smart Production Monitoring</h2>
+              <p>Live count, downtime detection, ON/OFF machine state and OEE analysis.</p>
+            </article>
+            <article data-open="inventory">
+              <span class="module-tag amber">RFID</span>
+              <b class="module-icon amber">▣</b>
+              <h2>Automatic Inventory Tracking</h2>
+              <p>RFID/barcode stock movements, low material warnings and finished goods counts.</p>
+            </article>
+            <article data-open="maintenance">
+              <span class="module-tag red">AI risk</span>
+              <b class="module-icon red">◇</b>
+              <h2>Predictive Maintenance</h2>
+              <p>Failure warnings from vibration, temperature and current sensor readings.</p>
+            </article>
+            <article data-open="quality">
+              <span class="module-tag blue">Vision</span>
+              <b class="module-icon blue">◉</b>
+              <h2>AI Quality Monitoring</h2>
+              <p>Camera inspection for defect, size, color and label mismatch detection.</p>
+            </article>
+          </div>
+          <div class="quick-actions">
+            <article class="dark" data-open="machines"><span>●</span><strong>Machine health</strong><small>Open status</small></article>
+            <article class="coral" data-open="maintenance"><span>●</span><strong>Maintenance</strong><small>Risk alerts</small></article>
+            <article class="mint" data-open="inventory"><span>●</span><strong>Inventory</strong><small>Stock control</small></article>
+          </div>
+        </section>
+
+        <section class="view" id="production">
+          <div class="panel">
+            <h2>Smart Production Monitoring</h2>
+            <div class="data-table" id="productionTable"></div>
+          </div>
+        </section>
+
+        <section class="view" id="machines">
+          <div class="machine-grid" id="machineGrid"></div>
+        </section>
+
+        <section class="view" id="inventory">
+          <div class="panel">
+            <h2>Automatic Inventory Tracking</h2>
+            <div class="data-table" id="inventoryTable"></div>
+          </div>
+        </section>
+
+        <section class="view" id="maintenance">
+          <div class="panel">
+            <h2>Predictive Maintenance</h2>
+            <div class="data-table" id="maintenanceTable"></div>
+          </div>
+        </section>
+
+        <section class="view" id="conveyor">
+          <div class="panel">
+            <h2>Smart Conveyor System</h2>
+            <div class="conveyor-live large">
+              <span class="belt"></span>
+              <i class="box box-one"></i>
+              <i class="box box-two reject"></i>
+              <i class="box box-three"></i>
+              <b class="scanner"></b>
+            </div>
+            <div class="mini-grid">
+              <div><strong>Sensor active</strong><span>Product detection</span></div>
+              <div><strong>Sorting ON</strong><span>Auto diverter</span></div>
+              <div><strong>Reject gate ON</strong><span>Wrong product reject</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="energy">
+          <div class="panel">
+            <h2>Energy Monitoring</h2>
+            <div class="energy-chart" id="energyChart"></div>
+          </div>
+        </section>
+
+        <section class="view" id="quality">
+          <div class="wide-grid">
+            <article class="panel">
+              <h2>Camera + AI Inspection</h2>
+              <div class="camera-frame">
+                <span class="scan-line"></span>
+                <b class="good-box">OK</b>
+                <b class="bad-box">DEFECT</b>
+              </div>
+            </article>
+            <article class="panel">
+              <h2>Inspection Summary</h2>
+              <div class="mini-grid vertical">
+                <div><strong id="inspectedCount">12,420</strong><span>Inspected today</span></div>
+                <div><strong id="defectCount">74</strong><span>Defects rejected</span></div>
+                <div><strong>98.4%</strong><span>AI confidence</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="refill">
+          <div class="panel">
+            <h2>Automatic Material Refill</h2>
+            <div class="data-table" id="refillTable"></div>
+          </div>
+        </section>
+
+        <section class="view" id="reports">
+          <div class="module-cards">
+            <article>
+              <h2>Daily Production Report</h2>
+              <p>Production count, downtime, OEE and reject summary by machine.</p>
+            </article>
+            <article>
+              <h2>Monthly Energy Report</h2>
+              <p>Machine-wise kWh usage, peak load and energy saving alerts.</p>
+            </article>
+            <article>
+              <h2>Quality Report</h2>
+              <p>Defect trend, camera inspection accuracy and rejection root causes.</p>
+            </article>
+            <article>
+              <h2>Audit Logs</h2>
+              <p>User actions, alerts, scans and maintenance activity history.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="admin">
+          <div class="admin-layout">
+            <article class="panel admin-profile">
+              <h2>Company Admin</h2>
+              <div id="adminCompany"></div>
+            </article>
+            <article class="panel">
+              <h2>Factories</h2>
+              <div class="data-table" id="adminFactories"></div>
+            </article>
+            <article class="panel">
+              <h2>Users & Roles</h2>
+              <div class="data-table" id="adminUsers"></div>
+            </article>
+            <article class="panel">
+              <h2>Machines & Sensors Setup</h2>
+              <div class="data-table" id="adminSensors"></div>
+            </article>
+            <article class="panel">
+              <h2>Integrations</h2>
+              <div class="data-table" id="adminIntegrations"></div>
+            </article>
+            <article class="panel">
+              <h2>RBAC Permissions</h2>
+              <div class="data-table" id="adminRoles"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="platform">
+          <div class="admin-layout">
+            <article class="panel admin-profile">
+              <h2>Generic Configurable Platform</h2>
+              <div class="platform-actions">
+                <button data-transaction="raw_material_inward">Raw Material Inward</button>
+                <button data-transaction="quality_check">Quality Check</button>
+                <button data-transaction="production">Production</button>
+                <button data-transaction="truck_loading">Truck Loading</button>
+                <button id="startWorkflow">Start Workflow</button>
+                <button id="executeWorkflowStep">Execute Step</button>
+              </div>
+            </article>
+            <article class="panel">
+              <h2>Products / SKU / UOM</h2>
+              <div class="data-table" id="platformProducts"></div>
+            </article>
+            <article class="panel">
+              <h2>Warehouse Structure</h2>
+              <div class="data-table" id="platformLocations"></div>
+            </article>
+            <article class="panel">
+              <h2>Workflow Engine</h2>
+              <div class="data-table" id="platformWorkflows"></div>
+            </article>
+            <article class="panel">
+              <h2>Workflow Runs</h2>
+              <div class="data-table" id="platformWorkflowRuns"></div>
+            </article>
+            <article class="panel">
+              <h2>Rule Engine</h2>
+              <div class="data-table" id="platformRules"></div>
+            </article>
+            <article class="panel">
+              <h2>Work Orders / BOM</h2>
+              <div class="data-table" id="platformWorkOrders"></div>
+            </article>
+            <article class="panel">
+              <h2>Shipments / Loading / POD</h2>
+              <div class="data-table" id="platformShipments"></div>
+            </article>
+            <article class="panel">
+              <h2>Generic Transactions</h2>
+              <div class="data-table" id="platformTransactions"></div>
+            </article>
+            <article class="panel">
+              <h2>Audit Logs</h2>
+              <div class="data-table" id="platformAuditLogs"></div>
+            </article>
+            <article class="panel">
+              <h2>Reports & Dashboards</h2>
+              <div class="data-table" id="platformReports"></div>
+              <div class="data-table" id="platformDashboards"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="quality-old">
+          <article>
+            <h2>Production Quality Monitoring</h2>
+            <ul>
+              <li>Camera + AI defect detection</li>
+              <li>Size, color and label checking</li>
+              <li>Defective item auto reject</li>
+            </ul>
+          </article>
+          <article>
+            <h2>Automatic Material Refill</h2>
+            <ul>
+              <li>Bin level sensors</li>
+              <li>Low material refill alert</li>
+              <li>AGV/robot integration support</li>
+            </ul>
+          </article>
+          <article>
+            <h2>Smart Dashboard</h2>
+            <ul>
+              <li>Machine health</li>
+              <li>Downtime analysis</li>
+              <li>Efficiency reports</li>
+              <li>Mobile app notifications</li>
+            </ul>
+          </article>
+        </section>
+      </main>
+    </div>
+    <prodio-root></prodio-root>
+    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+    <script src="assets/prodio-runtime.js"></script>
+  </body>
+</html>

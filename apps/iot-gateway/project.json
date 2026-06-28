@@ -1,0 +1,25 @@
+{
+  "name": "iot-gateway",
+  "projectType": "application",
+  "sourceRoot": "apps/iot-gateway/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/iot-gateway",
+        "main": "apps/iot-gateway/src/main.ts",
+        "tsConfig": "apps/iot-gateway/tsconfig.app.json"
+      }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "options": {
+        "buildTarget": "iot-gateway:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}
